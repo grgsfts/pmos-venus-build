@@ -15,7 +15,7 @@ jobs:
           git clone --depth=1 https://gitlab.postmarketos.org/postmarketOS/pmaports.git
           git clone https://github.com/Exiatron00/pmos_venus_sources.git || git clone https://gitlab.com/LeoTech10/huawei-venus-pmOS-source.git pmos_venus_sources
 
-      - name: Copy huawei-venus port files
+      - name: Add huawei-venus port files
         run: |
           ls -la pmos_venus_sources/
           cp -rf pmos_venus_sources/* pmaports/device/testing/
