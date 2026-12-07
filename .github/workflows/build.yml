@@ -1,0 +1,55 @@
+name: Build postmarketOS for huawei-venus
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y git python3 openssl
+
+      - name: Setup pmbootstrap and pmaports
+        run: |
+          git clone --depth=1 https://gitlab.com/postmarketOS/pmbootstrap.git
+          ./pmbootstrap/pmbootstrap.py -y init
+          git clone https://gitlab.com/LeoTech10/huawei-venus-pmOS-source.git
+          cp -r huawei-venus-pmOS-source/* ~/.local/var/pmbootstrap/cache_git/pmaports/device/testing/
+
+      - name: Configure and build huawei-venus
+        run: |
+          mkdir -p ~/.config
+          cat << 'EOF' > ~/.config/pmbootstrap.cfg
+          [pmbootstrap]
+          aports = /home/runner/.local/var/pmbootstrap/cache_git/pmaports
+          device = huawei-venus
+          extra_packages = none
+          hostname = huawei-venus
+          build_pkgs_on_install = True
+          if_exists = overwrite
+          jobs = 4
+          kernel = downstream
+          keymap =
+          locale = C.UTF-8
+          mirror_alpine = http://dl-cdn.alpinelinux.org/alpine/
+          mirrors_postmarketos = http://mirror.postmarketos.org/postmarketos/
+          nonfree_firmware = True
+          nonfree_userland = False
+          ssh_keys = False
+          systemd = default
+          timezone = GMT
+          ui = xfce4
+          ui_extras = False
+          user = user
+          work = /home/runner/.local/var/pmbootstrap
+          EOF
+          ./pmbootstrap/pmbootstrap.py checksum linux-huawei-venus
+          ./pmbootstrap/pmbootstrap.py install --password 1234
+          mkdir -p output
+          ./pmbootstrap/pmbootstrap.py export output
+
+      - name: Upload flashable images
+        uses: actions/upload-artifact@v4
+        with:
+          name: huawei-venus-pmos
+          path: output/
