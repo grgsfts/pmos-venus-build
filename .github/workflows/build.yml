@@ -7,12 +7,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Install dependencies
-        run: sudo apt-get update && sudo apt-get install -y git python3 openssl
+        run: sudo apt-get update && sudo apt-get install -y git python3 openssl multipath-tools
 
       - name: Clone repositories
         run: |
-          git clone --depth=1 https://gitlab.com/postmarketOS/pmbootstrap.git
-          git clone --depth=1 https://gitlab.com/postmarketOS/pmaports.git
+          git clone --depth=1 https://gitlab.postmarketos.org/postmarketOS/pmbootstrap.git
+          git clone --depth=1 https://gitlab.postmarketos.org/postmarketOS/pmaports.git
           git clone https://github.com/Exiatron00/pmos_venus_sources.git || git clone https://gitlab.com/LeoTech10/huawei-venus-pmOS-source.git pmos_venus_sources
 
       - name: Copy huawei-venus port files
