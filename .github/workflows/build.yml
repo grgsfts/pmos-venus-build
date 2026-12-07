@@ -13,15 +13,15 @@ jobs:
         run: |
           git clone --depth=1 https://gitlab.com/postmarketOS/pmbootstrap.git
           git clone --depth=1 https://gitlab.com/postmarketOS/pmaports.git
-          git clone https://gitlab.com/LeoTech10/huawei-venus-pmOS-source.git
+          git clone https://github.com/Exiatron00/pmos_venus_sources.git || git clone https://gitlab.com/LeoTech10/huawei-venus-pmOS-source.git pmos_venus_sources
 
-      - name: Inspect and copy huawei-venus port files
+      - name: Copy huawei-venus port files
         run: |
-          ls -la huawei-venus-pmOS-source/
-          cp -rf huawei-venus-pmOS-source/* pmaports/device/testing/
+          ls -la pmos_venus_sources/
+          cp -rf pmos_venus_sources/* pmaports/device/testing/
           ls -la pmaports/device/testing/ | grep venus
 
-      - name: Configure via pmbootstrap CLI
+      - name: Configure pmbootstrap
         run: |
           ./pmbootstrap/pmbootstrap.py -w "$PWD/pmb_work" --aports "$PWD/pmaports" config device huawei-venus
           ./pmbootstrap/pmbootstrap.py -w "$PWD/pmb_work" --aports "$PWD/pmaports" config ui xfce4
@@ -30,10 +30,17 @@ jobs:
 
       - name: Build and export images
         run: |
-          ./pmbootstrap/pmbootstrap.py -v -w "$PWD/pmb_work" --aports "$PWD/pmaports" checksum linux-huawei-venus || true
-          ./pmbootstrap/pmbootstrap.py -v -w "$PWD/pmb_work" --aports "$PWD/pmaports" install --password 1234
+          ./pmbootstrap/pmbootstrap.py --details-to-stdout -w "$PWD/pmb_work" --aports "$PWD/pmaports" checksum linux-huawei-venus || true
+          ./pmbootstrap/pmbootstrap.py --details-to-stdout -w "$PWD/pmb_work" --aports "$PWD/pmaports" install --password 1234
           mkdir -p output
           ./pmbootstrap/pmbootstrap.py -w "$PWD/pmb_work" --aports "$PWD/pmaports" export output
+
+      - name: Dump pmbootstrap log on failure
+        if: failure()
+        run: |
+          if [ -f "$PWD/pmb_work/log.txt" ]; then
+            tail -n 60 "$PWD/pmb_work/log.txt"
+          fi
 
       - name: Upload flashable images
         uses: actions/upload-artifact@v4
